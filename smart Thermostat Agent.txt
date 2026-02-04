@@ -1,0 +1,132 @@
+🧠 Smart Thermostat Agent Explanation
+1. Agent Name
+
+Smart Thermostat Agent
+
+This agent is an intelligent temperature control system designed to automatically select the most suitable indoor temperature based on contextual inputs such as time, occupancy, and outdoor temperature. It continuously learns from user interactions and past data to refine its decision-making over time.
+
+2. Agent Type
+
+Learning and Rule-Based Agent (Hybrid)
+
+The Smart Thermostat Agent combines:
+
+Rule-based reasoning (if–else conditions from knowledge.json and defaults)
+
+Learning behavior (derives new rules from repeated observations)
+
+Thus, it behaves like a hybrid agent, capable of using explicit knowledge and experience-based adaptation.
+
+3. PEAS Description
+Component	Description
+Performance Measure	Minimize energy cost while maintaining user comfort. The agent is evaluated based on stable indoor temperature, energy efficiency, and adaptation accuracy.
+Environment	A simulated or real smart home environment that provides contextual data such as current hour, occupancy (presence/absence of user), and outside temperature.
+Actuators	Virtual thermostat control that adjusts the indoor target temperature (e.g., changes heating or cooling output).
+Sensors	Inputs collected from:
+• Time of day (system clock)
+• Occupancy detector (boolean)
+• Outside temperature sensor (float value)
+4. Knowledge Base (If–Else Rules)
+
+The agent’s decision-making is based on a hierarchical rule evaluation process:
+
+Step 1: Structured Rules from knowledge.json
+
+These are user-defined or learned rules stored in a structured JSON format.
+Example rule:
+
+{ 
+  "hours": [7,8,9], 
+  "occupancy": 1, 
+  "outside_temp": {"gt": 25}, 
+  "target": 22, 
+  "source": "user" 
+}
+
+
+If a rule matches the current conditions:
+
+The target temperature from that rule is immediately applied.
+
+Step 2: Learned Knowledge Base
+
+If no structured rule matches, the agent checks its learned patterns (from past behavior) stored as:
+
+knowledge_base[(hour, occupancy)] = target_temperature
+
+
+If a match is found, it uses the average learned target temperature.
+
+Step 3: Default Behavioral Rules
+
+If neither structured nor learned rules apply, the agent uses predefined default logic:
+
+if occupancy == 1:
+    if hour in [7-9, 17-22]:
+        target = 23  # Comfortable temperature for active hours
+    else:
+        target = 21  # Moderate comfort
+else:
+    target = 19      # Energy-saving when unoccupied
+
+
+Then, it adjusts for weather conditions:
+
+if outside_temp > 30:
+    target -= 1  # Hot weather – reduce heating
+elif outside_temp < 5:
+    target += 1  # Cold weather – increase heating
+
+5. Agent Functionality Summary
+Input Variables	Decision Process	Output
+Hour, Occupancy, Outside Temperature	Evaluate structured → learned → default rules	Target Indoor Temperature
+6. Learning Mechanism
+
+When the same (hour, occupancy) pair appears multiple times with consistent temperature feedback:
+
+The agent computes the average temperature observed.
+
+A new learned rule is added to the knowledge base and persisted in knowledge.json:
+
+{ 
+  "hour": 12, 
+  "occupancy": 1, 
+  "target": 21.5, 
+  "source": "learned" 
+}
+
+
+This allows the system to gradually improve without manual tuning.
+
+7. Example Decision Trace
+
+Input:
+
+hour = 8
+occupancy = 1
+outside_temp = 32
+
+
+Evaluation:
+
+A user rule matches: "hours [7–9], occupancy=1, outside_temp>25 → target=22°C"
+
+Apply weather adjustment: outside_temp > 30 → target = 21°C
+
+Final Decision: Set thermostat to 21°C
+
+8. Strengths and Future Enhancements
+
+✅ Adaptive — learns from repeated data
+✅ Transparent — rules are human-readable
+✅ Energy-efficient — includes cost tracking
+
+Potential enhancements:
+
+Introduce priority levels for rules (user > learned).
+
+Add confidence values for learned rules.
+
+Implement rule expiration for outdated contexts.
+
+Integrate real sensor APIs for real-world deployment.
